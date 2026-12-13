@@ -1913,7 +1913,7 @@ abstract class AppLocalizations {
   /// No description provided for @countryCode.
   ///
   /// In en, this message translates to:
-  /// **'Code'**
+  /// **'Country code'**
   String get countryCode;
 
   /// No description provided for @sendCode.
@@ -1937,7 +1937,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidPhone.
   ///
   /// In en, this message translates to:
-  /// **'Enter a valid mobile number (10 digits for India)'**
+  /// **'Enter your 10-digit mobile number (without 0 or +91)'**
   String get invalidPhone;
 
   /// No description provided for @enterCodeTitle.
@@ -2039,37 +2039,37 @@ abstract class AppLocalizations {
   /// No description provided for @accountChoiceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Are you new here?'**
+  /// **'Have you used Vanshavali before?'**
   String get accountChoiceTitle;
 
   /// No description provided for @accountChoiceBody.
   ///
   /// In en, this message translates to:
-  /// **'If you already made an account with your email, join this number to it so your family tree stays in one place.'**
+  /// **'If yes, we\'ll connect this number to your old profile.'**
   String get accountChoiceBody;
 
   /// No description provided for @imNewHere.
   ///
   /// In en, this message translates to:
-  /// **'I\'m new here'**
+  /// **'No, I\'m new'**
   String get imNewHere;
 
   /// No description provided for @iHaveAccount.
   ///
   /// In en, this message translates to:
-  /// **'I already have an account'**
+  /// **'Yes, I signed up with my email'**
   String get iHaveAccount;
 
   /// No description provided for @existingAccountEmailHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter the email of your existing account. We will send a code to it.'**
+  /// **'Use the same email you signed up with.'**
   String get existingAccountEmailHint;
 
   /// No description provided for @continueAsNew.
   ///
   /// In en, this message translates to:
-  /// **'Continue as new instead'**
+  /// **'Create a new profile instead'**
   String get continueAsNew;
 
   /// No description provided for @loginDetails.
@@ -2111,8 +2111,26 @@ abstract class AppLocalizations {
   /// No description provided for @addEmailHint.
   ///
   /// In en, this message translates to:
-  /// **'We will send a code and a link to this email. Use either one to confirm.'**
+  /// **'We\'ll send a 6-digit code to this email. Type it on the next screen.'**
   String get addEmailHint;
+
+  /// No description provided for @errorLinkTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Please try again later.'**
+  String get errorLinkTooManyAttempts;
+
+  /// No description provided for @otpHelperSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the SMS, or type the 6 digits'**
+  String get otpHelperSms;
+
+  /// No description provided for @otpHelperEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email and type the 6 digits'**
+  String get otpHelperEmail;
 }
 
 class _AppLocalizationsDelegate

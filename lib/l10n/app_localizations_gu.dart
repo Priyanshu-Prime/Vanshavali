@@ -1018,19 +1018,19 @@ class AppLocalizationsGu extends AppLocalizations {
   String get phoneNumber => 'મોબાઇલ નંબર';
 
   @override
-  String get countryCode => 'કોડ';
+  String get countryCode => 'દેશનો કોડ';
 
   @override
   String get sendCode => 'કોડ મોકલો';
 
   @override
-  String get useEmailInstead => 'તેના બદલે ઇમેઇલ વાપરો';
+  String get useEmailInstead => 'ઇમેઇલથી લૉગિન કરો';
 
   @override
-  String get usePhoneInstead => 'તેના બદલે મોબાઇલ નંબર વાપરો';
+  String get usePhoneInstead => 'મોબાઇલ નંબરથી લૉગિન કરો';
 
   @override
-  String get invalidPhone => 'સાચો મોબાઇલ નંબર લખો (ભારત માટે 10 અંક)';
+  String get invalidPhone => 'તમારો 10 અંકનો મોબાઇલ નંબર લખો (0 કે +91 વગર)';
 
   @override
   String get enterCodeTitle => 'કોડ લખો';
@@ -1054,7 +1054,7 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String resendCodeIn(int seconds) {
-    return '$seconds સેકન્ડમાં કોડ ફરી મોકલી શકાશે';
+    return '$seconds સેકન્ડ પછી ફરી મોકલો';
   }
 
   @override
@@ -1076,37 +1076,38 @@ class AppLocalizationsGu extends AppLocalizations {
       'બીજો કોડ માંગતા પહેલા કૃપા કરીને એક મિનિટ રાહ જુઓ.';
 
   @override
-  String get errorAlreadyUsedByOther => 'આ પહેલેથી બીજા ખાતામાં વપરાય છે.';
+  String get errorAlreadyUsedByOther => 'આ પહેલેથી બીજી પ્રોફાઇલમાં વપરાય છે.';
 
   @override
-  String get errorNoAccountWithEmail => 'આ ઇમેઇલ સાથે કોઈ ખાતું નથી.';
+  String get errorNoAccountWithEmail => 'આ ઇમેઇલથી કોઈ પ્રોફાઇલ મળી નથી.';
 
   @override
   String get errorLinkPhoneNotEmpty =>
-      'આ મોબાઇલ નંબરની પોતાની પ્રોફાઇલ પહેલેથી છે, તેથી તેને બીજા ખાતા સાથે જોડી શકાતો નથી.';
+      'આ મોબાઇલ નંબરની પોતાની પ્રોફાઇલ પહેલેથી છે, તેથી તેને બીજી પ્રોફાઇલ સાથે જોડી શકાતો નથી.';
 
   @override
-  String get errorLinkOtherPhone => 'તે ખાતામાં પહેલેથી બીજો મોબાઇલ નંબર છે.';
+  String get errorLinkOtherPhone =>
+      'તે પ્રોફાઇલમાં પહેલેથી બીજો મોબાઇલ નંબર છે.';
 
   @override
-  String get accountChoiceTitle => 'શું તમે અહીં નવા છો?';
+  String get accountChoiceTitle => 'શું તમે પહેલાં વંશાવલી વાપરી છે?';
 
   @override
   String get accountChoiceBody =>
-      'જો તમે પહેલેથી ઇમેઇલથી ખાતું બનાવ્યું હોય, તો આ નંબરને તેની સાથે જોડો જેથી તમારું કુટુંબ વૃક્ષ એક જ જગ્યાએ રહે.';
+      'જો હા, તો અમે આ નંબરને તમારી જૂની પ્રોફાઇલ સાથે જોડી દઈશું.';
 
   @override
-  String get imNewHere => 'હું અહીં નવો/નવી છું';
+  String get imNewHere => 'ના, હું નવો/નવી છું';
 
   @override
-  String get iHaveAccount => 'મારું ખાતું પહેલેથી છે';
+  String get iHaveAccount => 'હા, મેં ઇમેઇલથી નોંધણી કરી હતી';
 
   @override
   String get existingAccountEmailHint =>
-      'તમારા હાલના ખાતાનો ઇમેઇલ લખો. અમે તેના પર કોડ મોકલીશું.';
+      'જે ઇમેઇલથી નોંધણી કરી હતી તે જ ઇમેઇલ લખો.';
 
   @override
-  String get continueAsNew => 'તેના બદલે નવા તરીકે આગળ વધો';
+  String get continueAsNew => 'નવી પ્રોફાઇલ બનાવો';
 
   @override
   String get loginDetails => 'લૉગિન વિગતો';
@@ -1128,5 +1129,15 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get addEmailHint =>
-      'અમે આ ઇમેઇલ પર કોડ અને લિંક મોકલીશું. ખાતરી કરવા કોઈ પણ એક વાપરો.';
+      'અમે આ ઇમેઇલ પર 6 અંકનો કોડ મોકલીશું. તે આગળની સ્ક્રીન પર લખો.';
+
+  @override
+  String get errorLinkTooManyAttempts =>
+      'ઘણી વાર ખોટો કોડ લખાયો છે. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.';
+
+  @override
+  String get otpHelperSms => 'SMS ની રાહ જુઓ, અથવા 6 અંક લખો';
+
+  @override
+  String get otpHelperEmail => 'તમારો ઇમેઇલ તપાસો અને 6 અંક લખો';
 }

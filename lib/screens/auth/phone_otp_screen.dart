@@ -16,11 +16,15 @@ class PhoneNumberInput extends StatelessWidget {
     required this.countryCodeController,
     required this.numberController,
     this.onSubmitted,
+    this.errorText,
   });
 
   final TextEditingController countryCodeController;
   final TextEditingController numberController;
   final VoidCallback? onSubmitted;
+
+  /// Persistent error under the number field (e.g. the SMS couldn't be sent).
+  final String? errorText;
 
   /// E.164 from the two controllers, or null if invalid.
   static String? e164(TextEditingController cc, TextEditingController n) =>
@@ -39,6 +43,7 @@ class PhoneNumberInput extends StatelessWidget {
             decoration: InputDecoration(
               labelText: l10n.countryCode,
               prefixText: '+',
+              floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
             keyboardType: TextInputType.number,
             inputFormatters: [
@@ -54,6 +59,8 @@ class PhoneNumberInput extends StatelessWidget {
             decoration: InputDecoration(
               labelText: l10n.phoneNumber,
               prefixIcon: const Icon(Icons.phone_android),
+              errorText: errorText,
+              errorMaxLines: 3,
             ),
             keyboardType: TextInputType.phone,
             autofillHints: const [AutofillHints.telephoneNumberNational],
@@ -175,7 +182,9 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.codeSentTo(widget.destination),
+                l10n.codeSentTo(widget.destination.contains('@')
+                    ? widget.destination
+                    : formatPhone(widget.destination)),
                 style: theme.textTheme.titleMedium,
                 textAlign: TextAlign.center,
               ),
@@ -195,7 +204,10 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
                 style: theme.textTheme.headlineMedium
                     ?.copyWith(letterSpacing: 12),
                 decoration: InputDecoration(
-                  hintText: '------',
+                  helperText: widget.destination.contains('@')
+                      ? l10n.otpHelperEmail
+                      : l10n.otpHelperSms,
+                  helperMaxLines: 2,
                   errorText: _errorText,
                   errorMaxLines: 3,
                   counterText: '',
@@ -219,12 +231,14 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
               const SizedBox(height: AppSpacing.md),
               TextButton(
                 onPressed: _secondsLeft > 0 ? null : _resend,
-                child: Text(
-                  _secondsLeft > 0
-                      ? l10n.resendCodeIn(_secondsLeft)
-                      : l10n.resendCode,
-                ),
+                child: Text(l10n.resendCode),
               ),
+              if (_secondsLeft > 0)
+                Text(
+                  l10n.resendCodeIn(_secondsLeft),
+                  style: theme.textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
             ],
           ),
         ),

@@ -54,11 +54,25 @@ class _LinkExistingAccountScreenState extends State<LinkExistingAccountScreen> {
         builder: (_) => OtpCodeScreen(
           destination: email,
           changeLabel: context.l10n.changeEmail,
-          onVerify: (code) => auth.linkPhoneToAccount(email, code),
+          onVerify: (code) => _link(auth, email, code),
           onResend: () => auth.sendExistingAccountEmailCode(email),
         ),
       ),
     );
+  }
+
+  /// On an internal link failure the server may already have deleted this
+  /// phone account, so don't keep its session: show why, then sign out to
+  /// Login (the snackbar lives on the app-wide messenger and survives this).
+  Future<bool> _link(AuthProvider auth, String email, String code) async {
+    final ok = await auth.linkPhoneToAccount(email, code);
+    if (!ok && auth.error == 'vanshavali_link_internal' && mounted) {
+      showAppSnackBar(context, friendlyErrorMessage(context, auth.error!),
+          isError: true);
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      await auth.signOut();
+    }
+    return ok;
   }
 
   @override

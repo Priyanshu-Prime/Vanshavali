@@ -74,19 +74,23 @@ Deno.serve(async (req) => {
   }
 
   // 2) Deliver via apitxt.
+  // 4s cap: GoTrue's hook timeout is ~5s, so a hung apitxt must fail here
+  // (as the 502 path) rather than surface as an opaque hook timeout.
   let resp: Response;
+  let body: string;
   try {
     resp = await fetch(APITXT_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ authkey: authKey, mobile, otp, channel: "sms" }),
+      signal: AbortSignal.timeout(4000),
     });
+    body = await resp.text();
   } catch (err) {
     console.error("send-sms-hook: fetch to apitxt failed", String(err));
     return errorResponse(502, "Could not reach the SMS provider. Please try again.");
   }
 
-  const body = await resp.text();
   let parsed: { status?: unknown } = {};
   try {
     parsed = JSON.parse(body);

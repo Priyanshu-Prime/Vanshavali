@@ -52,10 +52,15 @@ String friendlyErrorMessage(BuildContext context, Object error) {
       text.contains('already been registered')) {
     return l10n.errorAlreadyUsedByOther;
   }
-  // signInWithOtp(shouldCreateUser: false) on an unknown email → otp_disabled.
+  // "I already have an account" email send: signInWithOtp(shouldCreateUser:
+  // false) on an unknown email → otp_disabled / "signups not allowed". Scoped
+  // to that call's sentinel so other screens don't get this message; its
+  // other errors (rate limit, ...) fall through to the generic buckets.
+  final isLinkEmailSend = text.contains('vanshavali_link_email_send');
   if (text.contains('vanshavali_link_no_account') ||
-      text.contains('otp_disabled') ||
-      text.contains('signups not allowed')) {
+      (isLinkEmailSend &&
+          (text.contains('otp_disabled') ||
+              text.contains('signups not allowed')))) {
     return l10n.errorNoAccountWithEmail;
   }
   if (text.contains('vanshavali_link_phone_user_not_empty')) {
@@ -64,7 +69,12 @@ String friendlyErrorMessage(BuildContext context, Object error) {
   if (text.contains('vanshavali_link_email_account_has_other_phone')) {
     return l10n.errorLinkOtherPhone;
   }
-  if (text.contains('vanshavali_link_')) return l10n.errorServiceFailure;
+  if (text.contains('vanshavali_link_too_many_attempts')) {
+    return l10n.errorLinkTooManyAttempts;
+  }
+  if (text.contains('vanshavali_link_') && !isLinkEmailSend) {
+    return l10n.errorServiceFailure;
+  }
 
   // Checked before the generic isServiceFailure bucket below, which would
   // otherwise swallow this into an unhelpful "something went wrong" toast —

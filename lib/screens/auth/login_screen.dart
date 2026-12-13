@@ -27,6 +27,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final _countryCodeController =
       TextEditingController(text: defaultCountryCode);
   final _phoneController = TextEditingController();
+  // Last phone-send failure, shown under the number field until the next try.
+  String? _phoneError;
 
   @override
   void dispose() {
@@ -42,18 +44,21 @@ class _LoginScreenState extends State<LoginScreen> {
     final phone =
         PhoneNumberInput.e164(_countryCodeController, _phoneController)!;
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _phoneError = null;
+    });
     final authProvider = context.read<AuthProvider>();
     final success = await authProvider.sendPhoneOtp(phone);
     if (!mounted) return;
-    setState(() => _isLoading = false);
-
+    setState(() {
+      _isLoading = false;
+      if (!success) {
+        _phoneError = friendlyErrorMessage(context, authProvider.error ?? '');
+      }
+    });
     if (!success) {
-      showAppSnackBar(
-        context,
-        friendlyErrorMessage(context, authProvider.error ?? ''),
-        isError: true,
-      );
+      showAppSnackBar(context, _phoneError!, isError: true);
       return;
     }
     // On success AppNavigator has already swapped the root to Home/profile
@@ -218,6 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     countryCodeController: _countryCodeController,
                     numberController: _phoneController,
                     onSubmitted: _sendPhoneCode,
+                    errorText: _phoneError,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   ElevatedButton.icon(
@@ -405,8 +411,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: AppSpacing.xl),
 
-                // Sign up link
-                Row(
+                // Sign up link — email mode only; phone sign-in creates the
+                // account itself.
+                if (!_usePhone) Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(l10n.dontHaveAccount),

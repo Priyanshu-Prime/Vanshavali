@@ -13,3 +13,15 @@ String? normalizePhone(String countryCode, String number) {
   final ok = cc == '91' ? n.length == 10 : n.length >= 6 && n.length <= 14;
   return ok ? '+$cc$n' : null;
 }
+
+/// Display form of a stored phone (GoTrue keeps digits only, e.g.
+/// "919876543210"; a leading '+' is tolerated): "+91 98765 43210".
+/// Other country codes can't be split without a code table, so they show
+/// as "+" followed by the digits.
+String formatPhone(String phone) {
+  final d = phone.replaceAll(RegExp(r'\D'), '');
+  if (d.length == 12 && d.startsWith(defaultCountryCode)) {
+    return '+${d.substring(0, 2)} ${d.substring(2, 7)} ${d.substring(7)}';
+  }
+  return '+$d';
+}

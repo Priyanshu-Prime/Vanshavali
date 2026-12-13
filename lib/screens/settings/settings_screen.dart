@@ -36,7 +36,7 @@ class SettingsScreen extends StatelessWidget {
                 label: l10n.phoneNumber,
                 value: (authProvider.user?.phone ?? '').isEmpty
                     ? null
-                    : '+${authProvider.user!.phone}',
+                    : formatPhone(authProvider.user!.phone!),
                 addLabel: l10n.addPhone,
                 onAdd: () => _addPhone(context),
               ),
@@ -302,7 +302,9 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(title),
-        content: Form(key: formKey, child: field()),
+        content: SingleChildScrollView(
+          child: Form(key: formKey, child: field()),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),

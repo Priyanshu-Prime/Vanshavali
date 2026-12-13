@@ -1018,7 +1018,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneNumber => 'Mobile number';
 
   @override
-  String get countryCode => 'Code';
+  String get countryCode => 'Country code';
 
   @override
   String get sendCode => 'Send code';
@@ -1031,7 +1031,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidPhone =>
-      'Enter a valid mobile number (10 digits for India)';
+      'Enter your 10-digit mobile number (without 0 or +91)';
 
   @override
   String get enterCodeTitle => 'Enter the code';
@@ -1092,24 +1092,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'That account already has a different mobile number.';
 
   @override
-  String get accountChoiceTitle => 'Are you new here?';
+  String get accountChoiceTitle => 'Have you used Vanshavali before?';
 
   @override
   String get accountChoiceBody =>
-      'If you already made an account with your email, join this number to it so your family tree stays in one place.';
+      'If yes, we\'ll connect this number to your old profile.';
 
   @override
-  String get imNewHere => 'I\'m new here';
+  String get imNewHere => 'No, I\'m new';
 
   @override
-  String get iHaveAccount => 'I already have an account';
+  String get iHaveAccount => 'Yes, I signed up with my email';
 
   @override
   String get existingAccountEmailHint =>
-      'Enter the email of your existing account. We will send a code to it.';
+      'Use the same email you signed up with.';
 
   @override
-  String get continueAsNew => 'Continue as new instead';
+  String get continueAsNew => 'Create a new profile instead';
 
   @override
   String get loginDetails => 'Login details';
@@ -1131,5 +1131,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addEmailHint =>
-      'We will send a code and a link to this email. Use either one to confirm.';
+      'We\'ll send a 6-digit code to this email. Type it on the next screen.';
+
+  @override
+  String get errorLinkTooManyAttempts =>
+      'Too many wrong codes. Please try again later.';
+
+  @override
+  String get otpHelperSms => 'Wait for the SMS, or type the 6 digits';
+
+  @override
+  String get otpHelperEmail => 'Check your email and type the 6 digits';
 }
