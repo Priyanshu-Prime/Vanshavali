@@ -62,7 +62,7 @@ Status legend: `TODO` (not yet automated) · `AUTOMATED` (test exists & runs) ·
 | # | Scenario | Scope | Status |
 |---|----------|-------|--------|
 | 5.1 | Language toggle on first onboarding screen switches EN↔GU immediately | in | AUTOMATED (flows/language_toggle_test.dart — taps ગુજરાતી, asserts the title re-renders in Gujarati) |
-| 5.2 | Every user-facing string has both EN and GU (key parity) | in | TODO |
+| 5.2 | Every user-facing string has both EN and GU (key parity) | in | AUTOMATED (test/utils/l10n_parity_test.dart) |
 
 ## 6. Offline / Reliability
 | # | Scenario | Scope | Status |
@@ -76,6 +76,25 @@ Status legend: `TODO` (not yet automated) · `AUTOMATED` (test exists & runs) ·
 |---|----------|-------|--------|
 | 7.1 | `vanshavali://auth/callback` deep link is handled without crashing | in | TODO |
 | 7.2 | Deferred deep link after Play Store install | out | MANUAL — no store in alpha |
+
+## 8. Phone OTP + login details (spec docs/specs/phone-otp-apitxt.md)
+Test numbers +91 9000000001/2 (config.toml `[auth.sms.test_otp]`, code 123456,
+no SMS). Email codes come from mailpit: local templates carry only the link, so
+`mailpitCode` (harness.dart) recovers the code from the link's token hash.
+| # | Scenario | Scope | Status |
+|---|----------|-------|--------|
+| 8.1 | Login opens on the phone field (+91), "Use email instead" / "Use mobile number instead" toggle | in | AUTOMATED (test/screens/auth/phone_login_test.dart; smoke_test.dart) |
+| 8.2 | Number validation (+91 = 10 digits, others 6–14, strip spaces/dashes/leading 0); invalid sends nothing | in | AUTOMATED (test/utils/phone_number_test.dart, phone_login_test.dart) |
+| 8.3 | Code screen: shows the number, Change number, 60 s resend countdown; wrong code inline error, stays | in | AUTOMATED (phone_login_test.dart; flows/phone_signin_test.dart) |
+| 8.4 | SMS send failure → bilingual "couldn't send the code" | in | AUTOMATED (flows/phone_signin_test.dart, non-test number hits the failing local hook) |
+| 8.5 | New phone user → "No, I'm new" → profile form → Home, never SetPassword | in | AUTOMATED (flows/phone_signin_test.dart; auth_provider_phone_test.dart) |
+| 8.6 | Existing email user signs in by phone → "Yes, I signed up with my email" → email code → existing profile; exactly one auth user holds the phone, throwaway phone user deleted | in | AUTOMATED (flows/phone_link_existing_account_test.dart) |
+| 8.7 | Settings → add email to a phone account (code) | in | AUTOMATED (flows/login_details_settings_test.dart) |
+| 8.8 | Settings → add phone to an email account (same account) | in | AUTOMATED, FAILING locally (flows/login_details_settings_test.dart) — config.toml `[auth.sms] enable_confirmations = false` makes updateUser(phone) apply with no OTP, so the code screen then fails |
+| 8.9 | Adding a phone another account uses → "already used" | in | AUTOMATED, FAILING (flows/login_details_settings_test.dart + skipped unit test BUG-2 in friendly_error_message_test.dart) — shows "couldn't send the code" instead |
+| 8.10 | Error mapping for the phone sentinels, incl. "signups not allowed" only means "no account" on the link-email send | in | AUTOMATED (test/widgets/friendly_error_message_test.dart) |
+| 8.11 | Add email by tapping the link (deep link) instead of the code | in | MANUAL — on-device via adb deep link |
+| 8.12 | Real SMS via apitxt; hook rejects unsigned calls (401) | out | MANUAL — prod rollout (criterion 10) |
 
 ---
 

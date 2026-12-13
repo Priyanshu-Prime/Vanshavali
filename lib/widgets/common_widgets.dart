@@ -39,6 +39,13 @@ String friendlyErrorMessage(BuildContext context, Object error) {
           text.contains('statuscode: 429'))) {
     return l10n.errorTooManySms;
   }
+  // Checked before the SMS-send bucket: Settings -> Add phone wraps every
+  // failure (incl. a 422 phone_exists) in the send sentinel.
+  if (text.contains('phone_exists') ||
+      text.contains('email_exists') ||
+      text.contains('already been registered')) {
+    return l10n.errorAlreadyUsedByOther;
+  }
   if (text.contains('vanshavali_sms_send_failed')) {
     return l10n.errorSmsSendFailed;
   }
@@ -46,11 +53,6 @@ String friendlyErrorMessage(BuildContext context, Object error) {
       text.contains('token has expired or is invalid') ||
       text.contains('vanshavali_link_invalid_code')) {
     return l10n.errorCodeInvalid;
-  }
-  if (text.contains('phone_exists') ||
-      text.contains('email_exists') ||
-      text.contains('already been registered')) {
-    return l10n.errorAlreadyUsedByOther;
   }
   // "I already have an account" email send: signInWithOtp(shouldCreateUser:
   // false) on an unknown email → otp_disabled / "signups not allowed". Scoped
