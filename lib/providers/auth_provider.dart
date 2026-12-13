@@ -73,6 +73,31 @@ class AuthProvider extends ChangeNotifier {
   /// Drives the mandatory set-password prompt in AppNavigator.
   bool get hasPasswordSet => _currentMember?.deepDetails['has_password'] == true;
 
+  /// The auth user has a verified phone. Password login is email-only, so
+  /// such an account is never forced onto SetPasswordScreen.
+  bool get hasConfirmedPhone =>
+      (_user?.phone ?? '').isNotEmpty && _user?.phoneConfirmedAt != null;
+
+  /// Mandatory set-password prompt: only for accounts with no password AND
+  /// no confirmed phone (i.e. magic-link-only email accounts).
+  bool get needsPasswordPrompt => !hasPasswordSet && !hasConfirmedPhone;
+
+  /// Set once a fresh phone account picks "I'm new here" on the
+  /// "already have an account?" screen. In-memory: after a restart a
+  /// still-profileless phone account just sees the (harmless) choice again.
+  bool _accountChoiceDone = false;
+
+  /// A brand-new phone sign-in (no profile, no email) must first choose
+  /// "I'm new" or "I already have an account" (map onto the existing email
+  /// account instead of creating a duplicate). AppNavigator shows
+  /// LinkExistingAccountScreen while this is true.
+  bool get needsAccountChoice =>
+      isAuthenticated &&
+      !hasProfile &&
+      hasConfirmedPhone &&
+      (_user?.email ?? '').isEmpty &&
+      !_accountChoiceDone;
+
   AuthProvider() {
     _init();
   }
@@ -83,8 +108,10 @@ class AuthProvider extends ChangeNotifier {
   /// test. Optionally seeds [currentMember]/[status] directly. Not used by
   /// any production code path.
   @visibleForTesting
-  AuthProvider.forTesting({FamilyMember? currentMember, AuthStatus? status}) {
+  AuthProvider.forTesting(
+      {FamilyMember? currentMember, AuthStatus? status, User? user}) {
     _currentMember = currentMember;
+    _user = user;
     _status = status ?? AuthStatus.unauthenticated;
   }
 
@@ -125,6 +152,7 @@ class AuthProvider extends ChangeNotifier {
         _currentMember = null;
         _status = AuthStatus.unauthenticated;
         _passwordRecovery = false;
+        _accountChoiceDone = false;
       }
       if (_disposed) return;
       notifyListeners();
@@ -232,6 +260,117 @@ class AuthProvider extends ChangeNotifier {
       return false;
     }
   }
+
+  // ==================== PHONE / LOGIN DETAILS ====================
+
+  /// Shared try/catch for the phone + login-details calls: clears [error],
+  /// logs failures to error_logs under [logContext], and stores a string
+  /// friendlyErrorMessage can map. Non-Edge-Function errors are prefixed
+  /// with [sentinel] (if given) so the message can be scoped to this call.
+  Future<bool> _authCall(String logContext, Future<void> Function() op,
+      {String? sentinel}) async {
+    try {
+      _error = null;
+      await op();
+      notifyListeners();
+      return true;
+    } catch (e, st) {
+      debugPrint('Error in $logContext: $e');
+      ErrorReportingService.reportCaught(e, st, context: logContext);
+      if (e is FunctionException) {
+        final details = e.details;
+        final code = details is Map ? details['error'] : null;
+        _error = 'vanshavali_link_${code ?? 'internal'}';
+      } else if (sentinel != null) {
+        _error = '$sentinel $e';
+      } else {
+        _error = e.toString();
+      }
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// SMS sends: offline / rate-limit text is still matched first; anything
+  /// else is "couldn't send the code, try again or use email".
+  static const _smsSendFailed = 'vanshavali_sms_send_failed';
+
+  /// Sends a sign-in code to [phone] (E.164).
+  Future<bool> sendPhoneOtp(String phone) => _authCall(
+      'auth.phone_send', () => SupabaseService.sendPhoneOtp(phone),
+      sentinel: _smsSendFailed);
+
+  /// Verifies the SMS code; on success the user is signed in and
+  /// AppNavigator routes them exactly like an email sign-in.
+  Future<bool> verifyPhoneOtp(String phone, String code) =>
+      _authCall('auth.phone_verify', () async {
+        final res = await SupabaseService.verifyPhoneOtp(phone, code);
+        _user = res.user ?? SupabaseService.currentUser;
+        await _loadCurrentMemberProfile();
+        _status = AuthStatus.authenticated;
+        // A fresh phone account must first answer "new or existing?" — a
+        // claim now would bind the invite to what may become a throwaway
+        // account. chooseNewAccount / linkPhoneToAccount claim instead.
+        if (!needsAccountChoice) await _claimPendingInvite();
+      });
+
+  /// Pending-invite claim used by every sign-in path: only when the
+  /// signed-in account has no profile yet. claimProfile itself flags a
+  /// duplicate for merge if the server says this user already has one.
+  Future<void> _claimPendingInvite() async {
+    if (_pendingInviteMemberId != null && _currentMember == null) {
+      await claimProfile(_pendingInviteMemberId!);
+    }
+  }
+
+  /// "I'm new" on the account-choice screen → claim a pending invite, else
+  /// profile creation.
+  Future<void> chooseNewAccount() async {
+    _accountChoiceDone = true;
+    await _claimPendingInvite();
+    notifyListeners();
+  }
+
+  /// Emails a code to an existing account (never creates one). Tagged so
+  /// "signups not allowed" maps to "no account with this email" only here.
+  Future<bool> sendExistingAccountEmailCode(String email) => _authCall(
+      'auth.phone_link',
+      () => SupabaseService.sendExistingAccountEmailCode(email),
+      sentinel: 'vanshavali_link_email_send');
+
+  /// Maps the current (empty, phone-only) account onto the existing email
+  /// account and switches to that account's session and profile.
+  Future<bool> linkPhoneToAccount(String email, String code) =>
+      _authCall('auth.phone_link', () async {
+        final res = await SupabaseService.linkPhoneToAccount(email, code);
+        _user = res.user ?? SupabaseService.currentUser;
+        _currentMember = null;
+        await _loadCurrentMemberProfile();
+        _status = AuthStatus.authenticated;
+        // Same as an email sign-in into this account.
+        await _claimPendingInvite();
+      });
+
+  /// Settings → Add phone: sends the SMS code.
+  Future<bool> requestAddPhone(String phone) => _authCall(
+      'auth.add_phone', () => SupabaseService.requestAddPhone(phone),
+      sentinel: _smsSendFailed);
+
+  Future<bool> verifyAddedPhone(String phone, String code) =>
+      _authCall('auth.add_phone_verify', () async {
+        final res = await SupabaseService.verifyAddedPhone(phone, code);
+        _user = res.user ?? SupabaseService.currentUser;
+      });
+
+  /// Settings → Add email: sends the confirmation email (code + link).
+  Future<bool> requestAddEmail(String email) =>
+      _authCall('auth.add_email', () => SupabaseService.requestAddEmail(email));
+
+  Future<bool> verifyAddedEmail(String email, String code) =>
+      _authCall('auth.add_email', () async {
+        final res = await SupabaseService.verifyAddedEmail(email, code);
+        _user = res.user ?? SupabaseService.currentUser;
+      });
 
   Future<bool> signUpWithEmail(String email, String password) async {
     try {
@@ -342,9 +481,7 @@ class AuthProvider extends ChangeNotifier {
         await _tagHasPasswordIfNeeded();
 
         // If there's a pending invite, try to claim it
-        if (_pendingInviteMemberId != null && _currentMember == null) {
-          await claimProfile(_pendingInviteMemberId!);
-        }
+        await _claimPendingInvite();
       } else {
         _status = AuthStatus.unauthenticated;
       }
@@ -401,6 +538,7 @@ class AuthProvider extends ChangeNotifier {
       _currentMember = null;
       _status = AuthStatus.unauthenticated;
       _authenticatedWithPassword = false;
+      _accountChoiceDone = false;
       notifyListeners();
     } catch (e) {
       debugPrint('Error in signOut: $e');

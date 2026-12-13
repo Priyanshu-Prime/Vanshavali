@@ -15,12 +15,13 @@ void main() {
     await resetAppState(skipOnboarding: true);
     await bootApp(tester);
 
-    // LoginScreen shows an email field and a magic-link action.
-    final emailField = find.byWidgetPredicate((w) =>
+    // LoginScreen opens phone-first (spec phone-otp-apitxt criterion 1).
+    final phoneField = find.byWidgetPredicate((w) =>
         w is TextField &&
-        (w.decoration?.labelText ?? '').toLowerCase().contains('email'));
-    expect(emailField, findsWidgets,
-        reason: 'Expected the Login screen email field after boot.');
+        (w.decoration?.labelText ?? '').toLowerCase().contains('mobile number'));
+    expect(phoneField, findsWidgets,
+        reason: 'Expected the Login screen mobile-number field after boot.');
+    expect(find.text('Use email instead'), findsOneWidget);
   });
 
   testWidgets('first-run onboarding shows the language toggle', (tester) async {

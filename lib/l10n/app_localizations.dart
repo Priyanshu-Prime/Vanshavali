@@ -1903,6 +1903,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View photo'**
   String get viewPhoto;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get phoneNumber;
+
+  /// No description provided for @countryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Country code'**
+  String get countryCode;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @useEmailInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use email instead'**
+  String get useEmailInstead;
+
+  /// No description provided for @usePhoneInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use mobile number instead'**
+  String get usePhoneInstead;
+
+  /// No description provided for @invalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your 10-digit mobile number (without 0 or +91)'**
+  String get invalidPhone;
+
+  /// No description provided for @enterCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get enterCodeTitle;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {destination}'**
+  String codeSentTo(String destination);
+
+  /// No description provided for @verifyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verifyCode;
+
+  /// No description provided for @changeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change number'**
+  String get changeNumber;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get changeEmail;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resendCode;
+
+  /// No description provided for @resendCodeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {seconds} s'**
+  String resendCodeIn(int seconds);
+
+  /// No description provided for @codeResent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code was sent'**
+  String get codeResent;
+
+  /// No description provided for @enterSixDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code'**
+  String get enterSixDigits;
+
+  /// No description provided for @errorCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired. Please check it or tap \"Resend code\".'**
+  String get errorCodeInvalid;
+
+  /// No description provided for @errorSmsSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t send the code. Please try again, or use email instead.'**
+  String get errorSmsSendFailed;
+
+  /// No description provided for @errorTooManySms.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a minute before asking for another code.'**
+  String get errorTooManySms;
+
+  /// No description provided for @errorAlreadyUsedByOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This is already used by another account.'**
+  String get errorAlreadyUsedByOther;
+
+  /// No description provided for @errorNoAccountWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'No account with this email.'**
+  String get errorNoAccountWithEmail;
+
+  /// No description provided for @errorLinkPhoneNotEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This mobile number already has its own profile, so it can\'t be joined to another account.'**
+  String get errorLinkPhoneNotEmpty;
+
+  /// No description provided for @errorLinkOtherPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'That account already has a different mobile number.'**
+  String get errorLinkOtherPhone;
+
+  /// No description provided for @accountChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Have you used Vanshavali before?'**
+  String get accountChoiceTitle;
+
+  /// No description provided for @accountChoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If yes, we\'ll connect this number to your old profile.'**
+  String get accountChoiceBody;
+
+  /// No description provided for @imNewHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No, I\'m new'**
+  String get imNewHere;
+
+  /// No description provided for @iHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I signed up with my email'**
+  String get iHaveAccount;
+
+  /// No description provided for @existingAccountEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the same email you signed up with.'**
+  String get existingAccountEmailHint;
+
+  /// No description provided for @continueAsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new profile instead'**
+  String get continueAsNew;
+
+  /// No description provided for @loginDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Login details'**
+  String get loginDetails;
+
+  /// No description provided for @notAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added'**
+  String get notAdded;
+
+  /// No description provided for @addPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add mobile number'**
+  String get addPhone;
+
+  /// No description provided for @addEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Add email'**
+  String get addEmail;
+
+  /// No description provided for @phoneAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number added'**
+  String get phoneAdded;
+
+  /// No description provided for @emailAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Email added'**
+  String get emailAdded;
+
+  /// No description provided for @addEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send a 6-digit code to this email. Type it on the next screen.'**
+  String get addEmailHint;
+
+  /// No description provided for @errorLinkTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Please try again later.'**
+  String get errorLinkTooManyAttempts;
+
+  /// No description provided for @otpHelperSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the SMS, or type the 6 digits'**
+  String get otpHelperSms;
+
+  /// No description provided for @otpHelperEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email and type the 6 digits'**
+  String get otpHelperEmail;
 }
 
 class _AppLocalizationsDelegate

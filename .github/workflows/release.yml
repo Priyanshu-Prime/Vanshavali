@@ -56,6 +56,12 @@ jobs:
             echo "No release for ${{ steps.ver.outputs.tag }} yet — building one."
           fi
 
+      # Pin the JDK: the runner default moved to Java 25, which Gradle can't parse.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - uses: subosito/flutter-action@v2
         if: steps.check.outputs.exists == 'false'
         with:

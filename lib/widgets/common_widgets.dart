@@ -32,6 +32,52 @@ String friendlyErrorMessage(BuildContext context, Object error) {
       text.contains('no internet');
   if (isOffline) return l10n.errorNoInternet;
 
+  // Phone OTP / login details (AuthProvider._authCall sentinels + GoTrue
+  // codes). Before the generic 429/"error sending"/service buckets below.
+  if (text.contains('over_sms_send_rate_limit') ||
+      (text.contains('vanshavali_sms_send_failed') &&
+          text.contains('statuscode: 429'))) {
+    return l10n.errorTooManySms;
+  }
+  // Checked before the SMS-send bucket: Settings -> Add phone wraps every
+  // failure (incl. a 422 phone_exists) in the send sentinel.
+  if (text.contains('phone_exists') ||
+      text.contains('email_exists') ||
+      text.contains('already been registered')) {
+    return l10n.errorAlreadyUsedByOther;
+  }
+  if (text.contains('vanshavali_sms_send_failed')) {
+    return l10n.errorSmsSendFailed;
+  }
+  if (text.contains('otp_expired') ||
+      text.contains('token has expired or is invalid') ||
+      text.contains('vanshavali_link_invalid_code')) {
+    return l10n.errorCodeInvalid;
+  }
+  // "I already have an account" email send: signInWithOtp(shouldCreateUser:
+  // false) on an unknown email → otp_disabled / "signups not allowed". Scoped
+  // to that call's sentinel so other screens don't get this message; its
+  // other errors (rate limit, ...) fall through to the generic buckets.
+  final isLinkEmailSend = text.contains('vanshavali_link_email_send');
+  if (text.contains('vanshavali_link_no_account') ||
+      (isLinkEmailSend &&
+          (text.contains('otp_disabled') ||
+              text.contains('signups not allowed')))) {
+    return l10n.errorNoAccountWithEmail;
+  }
+  if (text.contains('vanshavali_link_phone_user_not_empty')) {
+    return l10n.errorLinkPhoneNotEmpty;
+  }
+  if (text.contains('vanshavali_link_email_account_has_other_phone')) {
+    return l10n.errorLinkOtherPhone;
+  }
+  if (text.contains('vanshavali_link_too_many_attempts')) {
+    return l10n.errorLinkTooManyAttempts;
+  }
+  if (text.contains('vanshavali_link_') && !isLinkEmailSend) {
+    return l10n.errorServiceFailure;
+  }
+
   // Checked before the generic isServiceFailure bucket below, which would
   // otherwise swallow this into an unhelpful "something went wrong" toast —
   // see SupabaseService.signUpWithEmail for where this is thrown.

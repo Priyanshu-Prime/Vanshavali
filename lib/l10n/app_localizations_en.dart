@@ -1013,4 +1013,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewPhoto => 'View photo';
+
+  @override
+  String get phoneNumber => 'Mobile number';
+
+  @override
+  String get countryCode => 'Country code';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get useEmailInstead => 'Use email instead';
+
+  @override
+  String get usePhoneInstead => 'Use mobile number instead';
+
+  @override
+  String get invalidPhone =>
+      'Enter your 10-digit mobile number (without 0 or +91)';
+
+  @override
+  String get enterCodeTitle => 'Enter the code';
+
+  @override
+  String codeSentTo(String destination) {
+    return 'We sent a 6-digit code to $destination';
+  }
+
+  @override
+  String get verifyCode => 'Verify';
+
+  @override
+  String get changeNumber => 'Change number';
+
+  @override
+  String get changeEmail => 'Change email';
+
+  @override
+  String get resendCode => 'Resend code';
+
+  @override
+  String resendCodeIn(int seconds) {
+    return 'Resend code in $seconds s';
+  }
+
+  @override
+  String get codeResent => 'A new code was sent';
+
+  @override
+  String get enterSixDigits => 'Enter the 6-digit code';
+
+  @override
+  String get errorCodeInvalid =>
+      'That code is wrong or has expired. Please check it or tap \"Resend code\".';
+
+  @override
+  String get errorSmsSendFailed =>
+      'We couldn\'t send the code. Please try again, or use email instead.';
+
+  @override
+  String get errorTooManySms =>
+      'Please wait a minute before asking for another code.';
+
+  @override
+  String get errorAlreadyUsedByOther =>
+      'This is already used by another account.';
+
+  @override
+  String get errorNoAccountWithEmail => 'No account with this email.';
+
+  @override
+  String get errorLinkPhoneNotEmpty =>
+      'This mobile number already has its own profile, so it can\'t be joined to another account.';
+
+  @override
+  String get errorLinkOtherPhone =>
+      'That account already has a different mobile number.';
+
+  @override
+  String get accountChoiceTitle => 'Have you used Vanshavali before?';
+
+  @override
+  String get accountChoiceBody =>
+      'If yes, we\'ll connect this number to your old profile.';
+
+  @override
+  String get imNewHere => 'No, I\'m new';
+
+  @override
+  String get iHaveAccount => 'Yes, I signed up with my email';
+
+  @override
+  String get existingAccountEmailHint =>
+      'Use the same email you signed up with.';
+
+  @override
+  String get continueAsNew => 'Create a new profile instead';
+
+  @override
+  String get loginDetails => 'Login details';
+
+  @override
+  String get notAdded => 'Not added';
+
+  @override
+  String get addPhone => 'Add mobile number';
+
+  @override
+  String get addEmail => 'Add email';
+
+  @override
+  String get phoneAdded => 'Mobile number added';
+
+  @override
+  String get emailAdded => 'Email added';
+
+  @override
+  String get addEmailHint =>
+      'We\'ll send a 6-digit code to this email. Type it on the next screen.';
+
+  @override
+  String get errorLinkTooManyAttempts =>
+      'Too many wrong codes. Please try again later.';
+
+  @override
+  String get otpHelperSms => 'Wait for the SMS, or type the 6 digits';
+
+  @override
+  String get otpHelperEmail => 'Check your email and type the 6 digits';
 }

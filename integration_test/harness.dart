@@ -5,7 +5,14 @@
 // (scripts/e2e/run_e2e.sh) points it at a local stack. Each test starts from a
 // clean slate: local Hive storage cleared and any Supabase session signed out.
 
+import 'dart:convert';
+
+// crypto is a transitive dependency (via supabase); only this test helper
+// needs it, to recover the email OTP from mailpit (see mailpitCode).
+// ignore: depend_on_referenced_packages
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:vanshavali/config/app_config.dart';
@@ -125,6 +132,7 @@ Future<void> signUp(
   String? email,
   String password = 'test1234',
 }) async {
+  await useEmailLogin(tester);
   await tapText(tester, 'Sign Up'); // Login screen -> Sign Up screen.
   await tester.pumpAndSettle();
 
@@ -244,4 +252,138 @@ Future<void> waitForFamilyIdle(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 300));
   }
   await tester.pump(const Duration(milliseconds: 500));
+}
+
+/// Login opens in phone mode (spec phone-otp-apitxt); switch to the email UI
+/// (magic link / password / Sign Up link). No-op if already in email mode.
+Future<void> useEmailLogin(WidgetTester tester) async {
+  final toggle = find.text('Use email instead');
+  if (toggle.evaluate().isEmpty) return;
+  await tester.ensureVisible(toggle);
+  await tester.pumpAndSettle();
+  await tester.tap(toggle);
+  await tester.pumpAndSettle();
+}
+
+/// Unfocuses (keyboard covers buttons, see [signUp]) and taps the LAST
+/// ElevatedButton whose label contains [label] — e.g. "Send code", "Verify".
+Future<void> tapButton(WidgetTester tester, String label) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  for (var i = 0; i < 20 && tester.view.viewInsets.bottom > 0; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+  await tester.pumpAndSettle();
+  // byWidgetPredicate, not byType: ElevatedButton.icon etc. are subclasses.
+  final b = find.ancestor(
+      of: find.textContaining(label),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+  expect(b, findsWidgets, reason: 'no button labelled "$label"');
+  await tester.ensureVisible(b.last);
+  await tester.pumpAndSettle();
+  await tester.tap(b.last);
+  await tester.pump(const Duration(seconds: 1));
+}
+
+/// Types the 6-digit [code] into the OtpCodeScreen field (it auto-submits on
+/// the 6th digit) and lets the verify round-trip finish.
+Future<void> enterOtp(WidgetTester tester, String code) async {
+  final field = find.byWidgetPredicate((w) =>
+      w is TextField && (w.inputFormatters?.isNotEmpty ?? false) &&
+      w.maxLength == 6);
+  await pumpUntilFound(tester, field);
+  await tester.enterText(field, code);
+  await tester.pump(const Duration(seconds: 3));
+  await tester.pumpAndSettle(const Duration(seconds: 5));
+}
+
+/// Login (phone mode) -> number -> Send code -> wait for the code screen.
+/// [national] without +91, e.g. '9000000001' (a config.toml test number whose
+/// code is always 123456 and sends no SMS).
+Future<void> phoneSendCode(WidgetTester tester, String national) async {
+  await enterInField(tester, 'mobile number', national);
+  await tapButton(tester, 'Send code');
+  await tester.pumpAndSettle(const Duration(seconds: 5));
+}
+
+/// The local Supabase service-role key. This is the well-known PUBLIC demo key
+/// every `supabase start` uses (iss "supabase-demo"); it is useless against
+/// the hosted project. Override with --dart-define=E2E_SERVICE_ROLE_KEY=...
+const _serviceRoleKey = String.fromEnvironment('E2E_SERVICE_ROLE_KEY',
+    defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1'
+        'kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx'
+        '35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU');
+
+/// Service-role client for DB assertions on auth.users (auth.admin.*).
+SupabaseClient adminClient() => SupabaseClient(
+      SupabaseConfig.supabaseUrl,
+      _serviceRoleKey,
+      authOptions: const AuthClientOptions(
+        autoRefreshToken: false,
+        authFlowType: AuthFlowType.implicit,
+      ),
+    );
+
+/// Mailpit (local mail capture) as seen from the emulator: same host as the
+/// API, port 55324 (API port + 3, see supabase/config.toml [local_smtp]).
+String get _mailpit {
+  final api = Uri.parse(SupabaseConfig.supabaseUrl);
+  return 'http://${api.host}:${api.port + 3}';
+}
+
+/// The 6-digit code from the newest email to [email] (waits up to [timeout]).
+///
+/// Local Supabase uses the default email templates, which carry only a link,
+/// not {{ .Token }} (prod's templates add the code, see the spec). The link's
+/// `token` (PKCE adds a "pkce_" prefix) is GoTrue's hash: hex(sha224(address
+/// + code)), so a 6-digit code is
+/// recovered by trying all 10^6. For an email change, [email] is the NEW one.
+Future<String> mailpitCode(String email,
+    {Duration timeout = const Duration(seconds: 30)}) async {
+  final end = DateTime.now().add(timeout);
+  String? hash;
+  while (hash == null && DateTime.now().isBefore(end)) {
+    final list = jsonDecode(
+            (await http.get(Uri.parse('$_mailpit/api/v1/messages'))).body)
+        as Map<String, dynamic>;
+    for (final m in (list['messages'] as List).cast<Map<String, dynamic>>()) {
+      final to = (m['To'] as List).map((t) => (t as Map)['Address']);
+      if (!to.contains(email)) continue;
+      final msg = jsonDecode((await http
+              .get(Uri.parse('$_mailpit/api/v1/message/${m['ID']}')))
+          .body) as Map<String, dynamic>;
+      hash = RegExp(r'token=(?:pkce_)?([0-9a-f]{56})')
+          .firstMatch(msg['Text'] as String? ?? '')
+          ?.group(1);
+      break; // newest first
+    }
+    if (hash == null) await Future<void>.delayed(const Duration(seconds: 1));
+  }
+  if (hash == null) fail('no email with a token reached $email in mailpit');
+  for (var i = 0; i < 1000000; i++) {
+    final code = i.toString().padLeft(6, '0');
+    if (sha224.convert(utf8.encode('$email$code')).toString() == hash) {
+      return code;
+    }
+  }
+  fail('token hash for $email did not match any 6-digit code');
+}
+
+/// Creates a profile on "Complete Your Profile" with the required fields
+/// (names, gender, village) and waits for Home to show [first].
+Future<void> createProfile(WidgetTester tester, String first, String last) async {
+  await pumpUntilFound(tester, find.text('Complete Your Profile'));
+  expect(find.text('Complete Your Profile'), findsWidgets);
+  await enterInField(tester, 'first name *', first);
+  await enterInField(tester, 'last name *', last);
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
+  await pickGender(tester, 'Male');
+  await pickVillage(tester, 'Anand');
+  await tapFormSave(tester);
+  await tester.pumpAndSettle(const Duration(seconds: 8));
+  final form = find.text('Complete Your Profile');
+  for (var i = 0; i < 50 && form.evaluate().isNotEmpty; i++) {
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+  expect(form, findsNothing, reason: 'profile save should leave the form');
 }

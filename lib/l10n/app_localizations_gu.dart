@@ -1013,4 +1013,131 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get viewPhoto => 'ફોટો જુઓ';
+
+  @override
+  String get phoneNumber => 'મોબાઇલ નંબર';
+
+  @override
+  String get countryCode => 'દેશનો કોડ';
+
+  @override
+  String get sendCode => 'કોડ મોકલો';
+
+  @override
+  String get useEmailInstead => 'ઇમેઇલથી લૉગિન કરો';
+
+  @override
+  String get usePhoneInstead => 'મોબાઇલ નંબરથી લૉગિન કરો';
+
+  @override
+  String get invalidPhone => 'તમારો 10 અંકનો મોબાઇલ નંબર લખો (0 કે +91 વગર)';
+
+  @override
+  String get enterCodeTitle => 'કોડ લખો';
+
+  @override
+  String codeSentTo(String destination) {
+    return 'અમે $destination પર 6 અંકનો કોડ મોકલ્યો છે';
+  }
+
+  @override
+  String get verifyCode => 'ચકાસો';
+
+  @override
+  String get changeNumber => 'નંબર બદલો';
+
+  @override
+  String get changeEmail => 'ઇમેઇલ બદલો';
+
+  @override
+  String get resendCode => 'કોડ ફરી મોકલો';
+
+  @override
+  String resendCodeIn(int seconds) {
+    return '$seconds સેકન્ડ પછી ફરી મોકલો';
+  }
+
+  @override
+  String get codeResent => 'નવો કોડ મોકલ્યો છે';
+
+  @override
+  String get enterSixDigits => '6 અંકનો કોડ લખો';
+
+  @override
+  String get errorCodeInvalid =>
+      'આ કોડ ખોટો છે અથવા તેની મુદત પૂરી થઈ ગઈ છે. કૃપા કરીને તપાસો અથવા \"કોડ ફરી મોકલો\" દબાવો.';
+
+  @override
+  String get errorSmsSendFailed =>
+      'કોડ મોકલી શકાયો નથી. કૃપા કરીને ફરી પ્રયાસ કરો, અથવા ઇમેઇલ વાપરો.';
+
+  @override
+  String get errorTooManySms =>
+      'બીજો કોડ માંગતા પહેલા કૃપા કરીને એક મિનિટ રાહ જુઓ.';
+
+  @override
+  String get errorAlreadyUsedByOther => 'આ પહેલેથી બીજી પ્રોફાઇલમાં વપરાય છે.';
+
+  @override
+  String get errorNoAccountWithEmail => 'આ ઇમેઇલથી કોઈ પ્રોફાઇલ મળી નથી.';
+
+  @override
+  String get errorLinkPhoneNotEmpty =>
+      'આ મોબાઇલ નંબરની પોતાની પ્રોફાઇલ પહેલેથી છે, તેથી તેને બીજી પ્રોફાઇલ સાથે જોડી શકાતો નથી.';
+
+  @override
+  String get errorLinkOtherPhone =>
+      'તે પ્રોફાઇલમાં પહેલેથી બીજો મોબાઇલ નંબર છે.';
+
+  @override
+  String get accountChoiceTitle => 'શું તમે પહેલાં વંશાવલી વાપરી છે?';
+
+  @override
+  String get accountChoiceBody =>
+      'જો હા, તો અમે આ નંબરને તમારી જૂની પ્રોફાઇલ સાથે જોડી દઈશું.';
+
+  @override
+  String get imNewHere => 'ના, હું નવો/નવી છું';
+
+  @override
+  String get iHaveAccount => 'હા, મેં ઇમેઇલથી નોંધણી કરી હતી';
+
+  @override
+  String get existingAccountEmailHint =>
+      'જે ઇમેઇલથી નોંધણી કરી હતી તે જ ઇમેઇલ લખો.';
+
+  @override
+  String get continueAsNew => 'નવી પ્રોફાઇલ બનાવો';
+
+  @override
+  String get loginDetails => 'લૉગિન વિગતો';
+
+  @override
+  String get notAdded => 'ઉમેરેલ નથી';
+
+  @override
+  String get addPhone => 'મોબાઇલ નંબર ઉમેરો';
+
+  @override
+  String get addEmail => 'ઇમેઇલ ઉમેરો';
+
+  @override
+  String get phoneAdded => 'મોબાઇલ નંબર ઉમેરાયો';
+
+  @override
+  String get emailAdded => 'ઇમેઇલ ઉમેરાયો';
+
+  @override
+  String get addEmailHint =>
+      'અમે આ ઇમેઇલ પર 6 અંકનો કોડ મોકલીશું. તે આગળની સ્ક્રીન પર લખો.';
+
+  @override
+  String get errorLinkTooManyAttempts =>
+      'ઘણી વાર ખોટો કોડ લખાયો છે. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.';
+
+  @override
+  String get otpHelperSms => 'SMS ની રાહ જુઓ, અથવા 6 અંક લખો';
+
+  @override
+  String get otpHelperEmail => 'તમારો ઇમેઇલ તપાસો અને 6 અંક લખો';
 }
