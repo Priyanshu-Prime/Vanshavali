@@ -132,8 +132,7 @@ A and B run in parallel. C runs after B.
 - Tests: 228 unit/widget green. Emulator flows green: phone_signin, phone_link_existing_account,
   login_details_settings (criteria 1–9, 8a). Criterion 10: prod curl 401 + real SMS.
 - **Resume here:**
-  1. Re-run integration_test/smoke_test.dart and flows/create_profile_test.dart (interrupted;
-     create_profile may need the gender/village picks the new harness helper does).
-  2. Docs-keeper pass on docs/claude_handoff/* (not started).
+  1. DONE 2026-12-14: smoke_test (2/2) and create_profile_test (now uses createProfile helper) green on emulator.
+  2. DONE 2026-12-14: docs-keeper pass on docs/claude_handoff/* (gitignored, local only).
   3. Owner decision: add a "sender may look unfamiliar (PAYXPZ)" hint on the code screen, or DLT later.
   4. Open PR → owner approves merge to main → version bump → release (never release from this branch).
