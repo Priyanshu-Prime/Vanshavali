@@ -203,7 +203,7 @@ password_requirements = ""
 # Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
 email_sent = 2
 # Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
-sms_sent = 30
+sms_sent = 10
 # Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
 anonymous_users = 30
 # Number of sessions that can be refreshed in a 5 minute interval per IP address.
@@ -261,17 +261,19 @@ otp_expiry = 3600
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.
-enable_signup = false
+enable_signup = true
 # If enabled, users need to confirm their phone number before signing in.
 enable_confirmations = false
 # Template for sending OTP to users
 template = "Your code is {{ .Code }}"
 # Controls the minimum amount of time that must pass before sending another sms otp.
-max_frequency = "5s"
+max_frequency = "60s"
 
 # Use pre-defined map of phone number to OTP for testing.
-# [auth.sms.test_otp]
-# 4152127777 = "123456"
+# Local E2E test numbers: fixed code, no SMS sent (hook not called).
+[auth.sms.test_otp]
+919000000001 = "123456"
+919000000002 = "123456"
 
 # Configure logged in session timeouts.
 # [auth.sessions]
@@ -290,11 +292,23 @@ max_frequency = "5s"
 # enabled = true
 # uri = "pg-functions://<database>/<schema>/<hook_name>"
 
+# Send SMS hook: routes phone-OTP delivery through the `send-sms-hook` Edge
+# Function (apitxt) instead of a built-in provider. LOCAL dev only; on the
+# hosted project the hook is enabled in Dashboard -> Auth -> Hooks -> Send SMS.
+# See functions/send-sms-hook/README.md.
+[auth.hook.send_sms]
+enabled = true
+uri = "http://host.docker.internal:55321/functions/v1/send-sms-hook"
+secrets = "env(SEND_SMS_HOOK_SECRET)"
+
 # Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+# Enabled with dummy values ONLY so the local CLI keeps phone login on (it
+# disables phone auth when no provider is enabled). The send_sms hook above
+# takes over delivery, so Twilio is never actually called.
 [auth.sms.twilio]
-enabled = false
-account_sid = ""
-message_service_sid = ""
+enabled = true
+account_sid = "local-dummy"
+message_service_sid = "local-dummy"
 # DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
 auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 
@@ -389,6 +403,14 @@ deno_version = 2
 
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
+
+# GoTrue calls this server-to-server with a Standard Webhooks signature, not a JWT.
+[functions.send-sms-hook]
+verify_jwt = false
+
+# Called by the app with the signed-in phone user's JWT.
+[functions.link-phone-to-account]
+verify_jwt = true
 
 [analytics]
 enabled = true

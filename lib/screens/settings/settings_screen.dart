@@ -5,7 +5,9 @@ import '../../providers/family_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../config/app_config.dart';
 import '../../theme/app_spacing.dart';
+import '../../utils/phone_number.dart';
 import '../../widgets/common_widgets.dart';
+import '../auth/phone_otp_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -23,6 +25,33 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
+          // Login details: the auth user's phone/email, with "Add" for a
+          // missing one (links to this same account, never a new one).
+          SectionCard(
+            title: l10n.loginDetails,
+            children: [
+              _loginDetailTile(
+                context,
+                icon: Icons.phone_android,
+                label: l10n.phoneNumber,
+                value: (authProvider.user?.phone ?? '').isEmpty
+                    ? null
+                    : '+${authProvider.user!.phone}',
+                addLabel: l10n.addPhone,
+                onAdd: () => _addPhone(context),
+              ),
+              _loginDetailTile(
+                context,
+                icon: Icons.email_outlined,
+                label: l10n.email,
+                value: authProvider.user?.email,
+                addLabel: l10n.addEmail,
+                onAdd: () => _addEmail(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+
           // Language Section
           SectionCard(
             title: l10n.language,
@@ -227,6 +256,167 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
         ],
       ),
+    );
+  }
+
+  Widget _loginDetailTile(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String? value,
+    required String addLabel,
+    required VoidCallback onAdd,
+  }) {
+    final missing = value == null || value.isEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          leading: Icon(icon),
+          title: Text(label),
+          subtitle: Text(missing ? context.l10n.notAdded : value),
+        ),
+        if (missing)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: OutlinedButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add),
+              label: Text(addLabel),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Asks for a value in a dialog; returns it once [parse] accepts it.
+  Future<String?> _askValue(
+    BuildContext context, {
+    required String title,
+    required Widget Function() field,
+    required String? Function() parse,
+  }) {
+    final formKey = GlobalKey<FormState>();
+    final l10n = context.l10n;
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Form(key: formKey, child: field()),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(ctx, parse());
+              }
+            },
+            child: Text(l10n.sendCode),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Sends the code via [request], then verifies it on [OtpCodeScreen].
+  Future<void> _sendAndVerify(
+    BuildContext context, {
+    required String destination,
+    required String changeLabel,
+    required String successMessage,
+    required Future<bool> Function() request,
+    required Future<bool> Function(String code) verify,
+  }) async {
+    final auth = context.read<AuthProvider>();
+    if (!await request()) {
+      if (context.mounted) {
+        showAppSnackBar(
+          context,
+          friendlyErrorMessage(context, auth.error ?? ''),
+          isError: true,
+        );
+      }
+      return;
+    }
+    if (!context.mounted) return;
+    final done = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => OtpCodeScreen(
+          destination: destination,
+          changeLabel: changeLabel,
+          onVerify: verify,
+          onResend: request,
+        ),
+      ),
+    );
+    if (done == true && context.mounted) {
+      showAppSnackBar(context, successMessage);
+    }
+  }
+
+  Future<void> _addPhone(BuildContext context) async {
+    final l10n = context.l10n;
+    final auth = context.read<AuthProvider>();
+    final cc = TextEditingController(text: defaultCountryCode);
+    final number = TextEditingController();
+    final phone = await _askValue(
+      context,
+      title: l10n.addPhone,
+      field: () => PhoneNumberInput(
+        countryCodeController: cc,
+        numberController: number,
+      ),
+      parse: () => PhoneNumberInput.e164(cc, number),
+    );
+    if (phone == null || !context.mounted) return;
+    await _sendAndVerify(
+      context,
+      destination: phone,
+      changeLabel: l10n.changeNumber,
+      successMessage: l10n.phoneAdded,
+      request: () => auth.requestAddPhone(phone),
+      verify: (code) => auth.verifyAddedPhone(phone, code),
+    );
+  }
+
+  Future<void> _addEmail(BuildContext context) async {
+    final l10n = context.l10n;
+    final auth = context.read<AuthProvider>();
+    final controller = TextEditingController();
+    final email = await _askValue(
+      context,
+      title: l10n.addEmail,
+      field: () => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.addEmailHint),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: controller,
+            decoration: InputDecoration(
+              labelText: l10n.email,
+              prefixIcon: const Icon(Icons.email_outlined),
+            ),
+            keyboardType: TextInputType.emailAddress,
+            validator: (v) =>
+                (v == null || !v.contains('@')) ? l10n.invalidEmail : null,
+          ),
+        ],
+      ),
+      parse: () => controller.text.trim(),
+    );
+    if (email == null || !context.mounted) return;
+    await _sendAndVerify(
+      context,
+      destination: email,
+      changeLabel: l10n.changeEmail,
+      successMessage: l10n.emailAdded,
+      request: () => auth.requestAddEmail(email),
+      verify: (code) => auth.verifyAddedEmail(email, code),
     );
   }
 

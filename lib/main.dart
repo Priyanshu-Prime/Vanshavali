@@ -17,6 +17,7 @@ import 'theme/app_theme.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/signup_screen.dart';
 import 'screens/auth/set_password_screen.dart';
+import 'screens/auth/link_existing_account_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/profile/profile_form_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
@@ -303,6 +304,13 @@ class _AppNavigatorState extends State<AppNavigator> {
       return const LoginScreen();
     }
 
+    // Fresh phone account (no profile, no email): "I'm new" vs "I already
+    // have an account" before profile creation, so an existing email user
+    // signing in by phone is mapped instead of duplicated.
+    if (authProvider.needsAccountChoice) {
+      return const LinkExistingAccountScreen();
+    }
+
     // Show profile form if authenticated but no profile
     if (!authProvider.hasProfile) {
       return const ProfileFormScreen(isCreatingProfile: true);
@@ -315,8 +323,9 @@ class _AppNavigatorState extends State<AppNavigator> {
     }
 
     // Mandatory, non-dismissible: a magic-link-only account has no password
-    // yet. See AuthProvider.hasPasswordSet and SetPasswordScreen.
-    if (!authProvider.hasPasswordSet) {
+    // yet. Phone accounts skip it (password login is email-only). See
+    // AuthProvider.needsPasswordPrompt and SetPasswordScreen.
+    if (authProvider.needsPasswordPrompt) {
       return const SetPasswordScreen();
     }
 

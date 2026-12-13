@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_spacing.dart';
+import '../../utils/phone_number.dart';
 import '../../widgets/common_widgets.dart';
+import 'phone_otp_screen.dart';
 import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -20,12 +22,53 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _magicLinkSent = false;
   bool _obscurePassword = true;
+  // Phone is the primary sign-in; "Use email instead" shows the email UI.
+  bool _usePhone = true;
+  final _countryCodeController =
+      TextEditingController(text: defaultCountryCode);
+  final _phoneController = TextEditingController();
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _countryCodeController.dispose();
+    _phoneController.dispose();
     super.dispose();
+  }
+
+  Future<void> _sendPhoneCode() async {
+    if (_isLoading || !_formKey.currentState!.validate()) return;
+    final phone =
+        PhoneNumberInput.e164(_countryCodeController, _phoneController)!;
+
+    setState(() => _isLoading = true);
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.sendPhoneOtp(phone);
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (!success) {
+      showAppSnackBar(
+        context,
+        friendlyErrorMessage(context, authProvider.error ?? ''),
+        isError: true,
+      );
+      return;
+    }
+    // On success AppNavigator has already swapped the root to Home/profile
+    // creation; the code screen pops itself off on top of it.
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => OtpCodeScreen(
+          destination: phone,
+          changeLabel: context.l10n.changeNumber,
+          onVerify: (code) => authProvider.verifyPhoneOtp(phone, code),
+          onResend: () => authProvider.sendPhoneOtp(phone),
+        ),
+      ),
+    );
   }
 
   Future<void> _sendMagicLink() async {
@@ -170,7 +213,31 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xxl),
 
-                if (_magicLinkSent) ...[
+                if (_usePhone) ...[
+                  PhoneNumberInput(
+                    countryCodeController: _countryCodeController,
+                    numberController: _phoneController,
+                    onSubmitted: _sendPhoneCode,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  ElevatedButton.icon(
+                    onPressed: _isLoading ? null : _sendPhoneCode,
+                    icon: const Icon(Icons.sms_outlined),
+                    label: _isLoading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(l10n.sendCode),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  OutlinedButton.icon(
+                    onPressed: () => setState(() => _usePhone = false),
+                    icon: const Icon(Icons.email_outlined),
+                    label: Text(l10n.useEmailInstead),
+                  ),
+                ] else if (_magicLinkSent) ...[
                   // Magic link sent state
                   Card(
                     child: Padding(
@@ -327,6 +394,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           ? l10n.sendMagicLink
                           : l10n.emailPassword,
                     ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  OutlinedButton.icon(
+                    onPressed: () => setState(() => _usePhone = true),
+                    icon: const Icon(Icons.phone_android),
+                    label: Text(l10n.usePhoneInstead),
                   ),
                 ],
 

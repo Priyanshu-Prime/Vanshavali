@@ -32,6 +32,40 @@ String friendlyErrorMessage(BuildContext context, Object error) {
       text.contains('no internet');
   if (isOffline) return l10n.errorNoInternet;
 
+  // Phone OTP / login details (AuthProvider._authCall sentinels + GoTrue
+  // codes). Before the generic 429/"error sending"/service buckets below.
+  if (text.contains('over_sms_send_rate_limit') ||
+      (text.contains('vanshavali_sms_send_failed') &&
+          text.contains('statuscode: 429'))) {
+    return l10n.errorTooManySms;
+  }
+  if (text.contains('vanshavali_sms_send_failed')) {
+    return l10n.errorSmsSendFailed;
+  }
+  if (text.contains('otp_expired') ||
+      text.contains('token has expired or is invalid') ||
+      text.contains('vanshavali_link_invalid_code')) {
+    return l10n.errorCodeInvalid;
+  }
+  if (text.contains('phone_exists') ||
+      text.contains('email_exists') ||
+      text.contains('already been registered')) {
+    return l10n.errorAlreadyUsedByOther;
+  }
+  // signInWithOtp(shouldCreateUser: false) on an unknown email → otp_disabled.
+  if (text.contains('vanshavali_link_no_account') ||
+      text.contains('otp_disabled') ||
+      text.contains('signups not allowed')) {
+    return l10n.errorNoAccountWithEmail;
+  }
+  if (text.contains('vanshavali_link_phone_user_not_empty')) {
+    return l10n.errorLinkPhoneNotEmpty;
+  }
+  if (text.contains('vanshavali_link_email_account_has_other_phone')) {
+    return l10n.errorLinkOtherPhone;
+  }
+  if (text.contains('vanshavali_link_')) return l10n.errorServiceFailure;
+
   // Checked before the generic isServiceFailure bucket below, which would
   // otherwise swallow this into an unhelpful "something went wrong" toast —
   // see SupabaseService.signUpWithEmail for where this is thrown.

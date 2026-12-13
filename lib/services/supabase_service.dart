@@ -122,6 +122,50 @@ class SupabaseService {
     );
   }
 
+  // ---- Phone OTP (Supabase generates/verifies the code; the Send SMS Hook
+  // delivers it). [phone] is always E.164 from utils/phone_number.dart.
+
+  /// Sends a 6-digit sign-in code by SMS. Creates the account if new.
+  static Future<void> sendPhoneOtp(String phone) =>
+      client.auth.signInWithOtp(phone: phone);
+
+  static Future<AuthResponse> verifyPhoneOtp(String phone, String code) =>
+      client.auth.verifyOTP(phone: phone, token: code, type: OtpType.sms);
+
+  /// "I already have an account": emails a code to an EXISTING account only.
+  /// Doesn't touch the current (phone) session.
+  static Future<void> sendExistingAccountEmailCode(String email) =>
+      client.auth.signInWithOtp(email: email, shouldCreateUser: false);
+
+  /// Moves the current phone onto the email account (Edge Function
+  /// link-phone-to-account; the SDK attaches the phone session's JWT) and
+  /// adopts the email account's session it returns.
+  static Future<AuthResponse> linkPhoneToAccount(String email, String code) async {
+    final res = await client.functions.invoke(
+      'link-phone-to-account',
+      body: {'email': email, 'token': code},
+    );
+    final data = res.data as Map<String, dynamic>;
+    return client.auth.setSession(data['refresh_token'] as String);
+  }
+
+  /// Adds a phone to the signed-in account: SMS code, then [verifyAddedPhone].
+  static Future<void> requestAddPhone(String phone) =>
+      client.auth.updateUser(UserAttributes(phone: phone));
+
+  static Future<AuthResponse> verifyAddedPhone(String phone, String code) =>
+      client.auth.verifyOTP(phone: phone, token: code, type: OtpType.phoneChange);
+
+  /// Adds an email to the signed-in account: the email carries a code and a
+  /// link; either confirms it ([verifyAddedEmail] for the code).
+  static Future<void> requestAddEmail(String email) => client.auth.updateUser(
+        UserAttributes(email: email),
+        emailRedirectTo: SupabaseConfig.redirectUrl,
+      );
+
+  static Future<AuthResponse> verifyAddedEmail(String email, String code) =>
+      client.auth.verifyOTP(email: email, token: code, type: OtpType.emailChange);
+
   /// Listen to auth state changes
   static Stream<AuthState> get authStateChanges => client.auth.onAuthStateChange;
 

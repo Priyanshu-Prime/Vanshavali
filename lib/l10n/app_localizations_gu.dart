@@ -1013,4 +1013,120 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get viewPhoto => 'ફોટો જુઓ';
+
+  @override
+  String get phoneNumber => 'મોબાઇલ નંબર';
+
+  @override
+  String get countryCode => 'કોડ';
+
+  @override
+  String get sendCode => 'કોડ મોકલો';
+
+  @override
+  String get useEmailInstead => 'તેના બદલે ઇમેઇલ વાપરો';
+
+  @override
+  String get usePhoneInstead => 'તેના બદલે મોબાઇલ નંબર વાપરો';
+
+  @override
+  String get invalidPhone => 'સાચો મોબાઇલ નંબર લખો (ભારત માટે 10 અંક)';
+
+  @override
+  String get enterCodeTitle => 'કોડ લખો';
+
+  @override
+  String codeSentTo(String destination) {
+    return 'અમે $destination પર 6 અંકનો કોડ મોકલ્યો છે';
+  }
+
+  @override
+  String get verifyCode => 'ચકાસો';
+
+  @override
+  String get changeNumber => 'નંબર બદલો';
+
+  @override
+  String get changeEmail => 'ઇમેઇલ બદલો';
+
+  @override
+  String get resendCode => 'કોડ ફરી મોકલો';
+
+  @override
+  String resendCodeIn(int seconds) {
+    return '$seconds સેકન્ડમાં કોડ ફરી મોકલી શકાશે';
+  }
+
+  @override
+  String get codeResent => 'નવો કોડ મોકલ્યો છે';
+
+  @override
+  String get enterSixDigits => '6 અંકનો કોડ લખો';
+
+  @override
+  String get errorCodeInvalid =>
+      'આ કોડ ખોટો છે અથવા તેની મુદત પૂરી થઈ ગઈ છે. કૃપા કરીને તપાસો અથવા \"કોડ ફરી મોકલો\" દબાવો.';
+
+  @override
+  String get errorSmsSendFailed =>
+      'કોડ મોકલી શકાયો નથી. કૃપા કરીને ફરી પ્રયાસ કરો, અથવા ઇમેઇલ વાપરો.';
+
+  @override
+  String get errorTooManySms =>
+      'બીજો કોડ માંગતા પહેલા કૃપા કરીને એક મિનિટ રાહ જુઓ.';
+
+  @override
+  String get errorAlreadyUsedByOther => 'આ પહેલેથી બીજા ખાતામાં વપરાય છે.';
+
+  @override
+  String get errorNoAccountWithEmail => 'આ ઇમેઇલ સાથે કોઈ ખાતું નથી.';
+
+  @override
+  String get errorLinkPhoneNotEmpty =>
+      'આ મોબાઇલ નંબરની પોતાની પ્રોફાઇલ પહેલેથી છે, તેથી તેને બીજા ખાતા સાથે જોડી શકાતો નથી.';
+
+  @override
+  String get errorLinkOtherPhone => 'તે ખાતામાં પહેલેથી બીજો મોબાઇલ નંબર છે.';
+
+  @override
+  String get accountChoiceTitle => 'શું તમે અહીં નવા છો?';
+
+  @override
+  String get accountChoiceBody =>
+      'જો તમે પહેલેથી ઇમેઇલથી ખાતું બનાવ્યું હોય, તો આ નંબરને તેની સાથે જોડો જેથી તમારું કુટુંબ વૃક્ષ એક જ જગ્યાએ રહે.';
+
+  @override
+  String get imNewHere => 'હું અહીં નવો/નવી છું';
+
+  @override
+  String get iHaveAccount => 'મારું ખાતું પહેલેથી છે';
+
+  @override
+  String get existingAccountEmailHint =>
+      'તમારા હાલના ખાતાનો ઇમેઇલ લખો. અમે તેના પર કોડ મોકલીશું.';
+
+  @override
+  String get continueAsNew => 'તેના બદલે નવા તરીકે આગળ વધો';
+
+  @override
+  String get loginDetails => 'લૉગિન વિગતો';
+
+  @override
+  String get notAdded => 'ઉમેરેલ નથી';
+
+  @override
+  String get addPhone => 'મોબાઇલ નંબર ઉમેરો';
+
+  @override
+  String get addEmail => 'ઇમેઇલ ઉમેરો';
+
+  @override
+  String get phoneAdded => 'મોબાઇલ નંબર ઉમેરાયો';
+
+  @override
+  String get emailAdded => 'ઇમેઇલ ઉમેરાયો';
+
+  @override
+  String get addEmailHint =>
+      'અમે આ ઇમેઇલ પર કોડ અને લિંક મોકલીશું. ખાતરી કરવા કોઈ પણ એક વાપરો.';
 }
