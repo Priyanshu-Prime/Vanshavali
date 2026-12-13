@@ -122,3 +122,18 @@ A and B run in parallel. C runs after B.
 - apitxt returns **HTTP 200 with `status:"error"`** for some failures — the hook
   must check `status === "success"`, not just the HTTP code.
 - No WhatsApp OTP channel, even though apitxt supports `channel`. That's for later.
+
+## Status — paused 2026-12-13
+
+- Built and committed on branch `worktree-phone-otp`. Code review + UX audit findings fixed.
+- Prod: both Edge Functions deployed, phone provider + Send SMS hook ON, limits set,
+  sms_autoconfirm=false confirmed. One real SMS to the owner's phone verified end to end
+  (sender appears as apitxt's shared "PAYXPZ").
+- Tests: 228 unit/widget green. Emulator flows green: phone_signin, phone_link_existing_account,
+  login_details_settings (criteria 1–9, 8a). Criterion 10: prod curl 401 + real SMS.
+- **Resume here:**
+  1. Re-run integration_test/smoke_test.dart and flows/create_profile_test.dart (interrupted;
+     create_profile may need the gender/village picks the new harness helper does).
+  2. Docs-keeper pass on docs/claude_handoff/* (not started).
+  3. Owner decision: add a "sender may look unfamiliar (PAYXPZ)" hint on the code screen, or DLT later.
+  4. Open PR → owner approves merge to main → version bump → release (never release from this branch).
