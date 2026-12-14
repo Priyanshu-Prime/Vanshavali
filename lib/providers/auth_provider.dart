@@ -126,6 +126,7 @@ class AuthProvider extends ChangeNotifier {
     if (_user != null) {
       await _loadCurrentMemberProfile();
       _status = AuthStatus.authenticated;
+      _refreshUser();
     } else {
       _status = AuthStatus.unauthenticated;
     }
@@ -147,6 +148,11 @@ class AuthProvider extends ChangeNotifier {
         await _loadCurrentMemberProfile();
         _status = AuthStatus.authenticated;
         _passwordRecovery = true;
+      } else if (event.event == AuthChangeEvent.tokenRefreshed ||
+          event.event == AuthChangeEvent.userUpdated) {
+        // Keep the user fresh (e.g. a phone added server-side) — otherwise
+        // Settings shows a stale "no phone" and invites a no-op "Add phone".
+        _user = event.session?.user ?? _user;
       } else if (event.event == AuthChangeEvent.signedOut) {
         _user = null;
         _currentMember = null;
@@ -159,6 +165,18 @@ class AuthProvider extends ChangeNotifier {
     });
 
     notifyListeners();
+  }
+
+  /// The stored session's user is a snapshot from the last sign-in; fetch the
+  /// live one so admin-side changes (phone set on the account) show up.
+  /// Offline/failure keeps the snapshot.
+  Future<void> _refreshUser() async {
+    try {
+      final fresh = (await SupabaseService.client.auth.getUser()).user;
+      if (fresh == null || _disposed) return;
+      _user = fresh;
+      notifyListeners();
+    } catch (_) {}
   }
 
   @override
