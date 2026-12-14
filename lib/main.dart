@@ -5,6 +5,7 @@ import 'l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'config/app_config.dart';
+import 'screens/force_update_screen.dart';
 import 'providers/auth_provider.dart';
 import 'providers/family_provider.dart';
 import 'providers/settings_provider.dart';
@@ -122,6 +123,7 @@ class AppNavigator extends StatefulWidget {
 
 class _AppNavigatorState extends State<AppNavigator> {
   bool _showOnboarding = false;
+  String? _forceUpdateUrl; // set when this build is below app_release.min_build
 
   // Guards against showing the duplicate-profile dialog more than once for
   // the same flagged conflict (build() re-runs on every notifyListeners()).
@@ -133,6 +135,25 @@ class _AppNavigatorState extends State<AppNavigator> {
     super.initState();
     _checkOnboarding();
     _initDeepLinks();
+    _checkForceUpdate();
+  }
+
+  // Fails open: offline / table missing / slow network -> app opens normally,
+  // so a backend hiccup never locks everyone out.
+  // ponytail: checked once per cold start; add an app-resume re-check if
+  // people keep the app open for days.
+  Future<void> _checkForceUpdate() async {
+    try {
+      final row = await SupabaseService.client
+          .from('app_release')
+          .select('min_build, update_url')
+          .maybeSingle()
+          .timeout(const Duration(seconds: 8));
+      if (row == null || !mounted) return;
+      if (AppConfig.buildNumber < (row['min_build'] as int)) {
+        setState(() => _forceUpdateUrl = row['update_url'] as String);
+      }
+    } catch (_) {}
   }
 
   void _checkOnboarding() {
@@ -269,6 +290,10 @@ class _AppNavigatorState extends State<AppNavigator> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     _maybeShowMergeConflictDialog(authProvider);
+
+    if (_forceUpdateUrl != null) {
+      return ForceUpdateScreen(updateUrl: _forceUpdateUrl!);
+    }
 
     // A sign-in/sign-up in progress from the login screen: keep LoginScreen
     // mounted (it shows its own button spinner). Swapping in the full-screen

@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_auth/smart_auth.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/phone_number.dart';
@@ -111,6 +113,23 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
   void initState() {
     super.initState();
     _startCountdown();
+    _listenForSms();
+  }
+
+  bool get _isSms => !widget.destination.contains('@');
+
+  // Android SMS User Consent: when the code SMS arrives, Android asks
+  // "Allow Vanshavali to read this message?" and we fill + verify the code.
+  // No app hash in the SMS needed (apitxt's text is fixed). One message per
+  // listen, ~5 min window, so re-listen after Resend.
+  Future<void> _listenForSms() async {
+    if (!_isSms || !Platform.isAndroid) return;
+    final res = await SmartAuth.instance
+        .getSmsWithUserConsentApi(matcher: r'\b\d{6}\b');
+    final code = res.data?.code;
+    if (!mounted || code == null || _isLoading) return;
+    _codeController.text = code;
+    _verify();
   }
 
   void _startCountdown() {
@@ -125,6 +144,9 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    if (_isSms && Platform.isAndroid) {
+      SmartAuth.instance.removeUserConsentApiListener();
+    }
     _codeController.dispose();
     super.dispose();
   }
@@ -163,6 +185,7 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
     if (!mounted) return;
     if (ok) {
       setState(_startCountdown);
+      SmartAuth.instance.removeUserConsentApiListener().then((_) => _listenForSms());
       showAppSnackBar(context, context.l10n.codeResent);
     } else {
       setState(() => _errorText = _providerError());

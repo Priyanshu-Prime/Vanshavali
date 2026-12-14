@@ -1140,4 +1140,14 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get otpHelperEmail => 'તમારો ઇમેઇલ તપાસો અને 6 અંક લખો';
+
+  @override
+  String get updateRequiredTitle => 'અપડેટ જરૂરી છે';
+
+  @override
+  String get updateRequiredBody =>
+      'વંશાવલીનું નવું સંસ્કરણ ઉપલબ્ધ છે. એપ વાપરવાનું ચાલુ રાખવા કૃપા કરીને અપડેટ કરો.';
+
+  @override
+  String get updateNow => 'હમણાં અપડેટ કરો';
 }

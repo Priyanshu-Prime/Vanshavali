@@ -1142,4 +1142,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpHelperEmail => 'Check your email and type the 6 digits';
+
+  @override
+  String get updateRequiredTitle => 'Update required';
+
+  @override
+  String get updateRequiredBody =>
+      'A new version of Vanshavali is available. Please update to keep using the app.';
+
+  @override
+  String get updateNow => 'Update now';
 }
