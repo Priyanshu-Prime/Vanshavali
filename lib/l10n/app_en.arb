@@ -514,5 +514,8 @@
   "addEmailHint": "We'll send a 6-digit code to this email. Type it on the next screen.",
   "errorLinkTooManyAttempts": "Too many wrong codes. Please try again later.",
   "otpHelperSms": "Wait for the SMS, or type the 6 digits",
-  "otpHelperEmail": "Check your email and type the 6 digits"
+  "otpHelperEmail": "Check your email and type the 6 digits",
+  "updateRequiredTitle": "Update required",
+  "updateRequiredBody": "A new version of Vanshavali is available. Please update to keep using the app.",
+  "updateNow": "Update now"
 }

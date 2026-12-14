@@ -41,6 +41,8 @@ class AppConfig {
   // Shown in Settings so testers can tell builds apart. Must equal pubspec's
   // `version:` — test/utils/app_version_test.dart fails if they drift.
   static const String appVersion = '0.1.0-alpha.2+21';
+  // The +N part; compared against app_release.min_build for force update.
+  static int get buildNumber => int.parse(appVersion.split('+').last);
   
   // Hive box names for local storage
   static const String familyMembersBox = 'family_members';

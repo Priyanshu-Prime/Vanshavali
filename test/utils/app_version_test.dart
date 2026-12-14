@@ -10,4 +10,10 @@ void main() {
         RegExp(r'^version:\s*(\S+)', multiLine: true).firstMatch(pubspec)!.group(1);
     expect(AppConfig.appVersion, version);
   });
+
+  test('AppConfig.buildNumber is the +N build part (force-update compare)', () {
+    expect(AppConfig.buildNumber,
+        int.parse(AppConfig.appVersion.split('+').last));
+    expect(AppConfig.buildNumber, greaterThan(0));
+  });
 }
